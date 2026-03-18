@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Just Prank</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080810; --bg2:#0d0d1a; --card:#111122; --card2:#16162a;
+    --accent:#7c3aed; --accent2:#a855f7; --glow:rgba(124,58,237,0.35);
+    --red:#ef4444; --text:#e8e8f0; --muted:#6b6b8a;
+    --border:rgba(124,58,237,0.2); --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow:hidden;}
+
+  /* noise */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.45;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
+
+  /* aurora */
+  .aurora{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .aurora span{position:absolute;border-radius:50%;filter:blur(80px);opacity:.13;animation:drift 13s ease-in-out infinite alternate;}
+  .aurora span:nth-child(1){width:340px;height:340px;background:#7c3aed;top:-90px;left:-70px;animation-delay:0s;}
+  .aurora span:nth-child(2){width:270px;height:270px;background:#a855f7;bottom:5%;right:-70px;animation-delay:-4s;}
+  .aurora span:nth-child(3){width:210px;height:210px;background:#3b0764;top:38%;left:28%;animation-delay:-8s;}
+  @keyframes drift{0%{transform:translate(0,0) scale(1);}100%{transform:translate(22px,32px) scale(1.12);}}
+
+  /* screens */
+  .screen{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;padding:0 20px;
+    overflow-y:auto;overflow-x:hidden;
+    transition:opacity .32s,transform .32s;opacity:0;transform:translateY(22px);pointer-events:none;}
+  .screen.active{opacity:1;transform:translateY(0);pointer-events:all;}
+
+  /* HOME */
+  #home{padding-top:52px;}
+  .logo-block{text-align:center;margin-bottom:30px;}
+  .logo-icon{width:74px;height:74px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:22px;display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:0 0 36px var(--glow);margin-bottom:14px;
+    animation:pulse-logo 3s ease-in-out infinite;}
+  .logo-icon svg{width:38px;height:38px;}
+  @keyframes pulse-logo{0%,100%{box-shadow:0 0 24px var(--glow);}50%{box-shadow:0 0 54px rgba(168,85,247,.55);}}
+  .logo-title{font-size:28px;font-weight:800;letter-spacing:-.5px;
+    background:linear-gradient(90deg,#c4b5fd,#e879f9);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .logo-sub{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:4px;letter-spacing:2px;}
+
+  .section-label{font-size:10px;letter-spacing:3px;color:var(--muted);font-family:'Space Mono',monospace;
+    text-transform:uppercase;margin-bottom:12px;padding-left:2px;}
+
+  .cards{display:flex;flex-direction:column;gap:11px;margin-bottom:32px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;
+    position:relative;overflow:hidden;
+    transition:transform .18s,border-color .18s,box-shadow .18s;animation:fadeUp .5s both;}
+  .card:nth-child(1){animation-delay:.05s;}.card:nth-child(2){animation-delay:.10s;}
+  .card:nth-child(3){animation-delay:.15s;}.card:nth-child(4){animation-delay:.20s;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  .card::before{content:'';position:absolute;inset:0;
+    background:linear-gradient(135deg,rgba(124,58,237,.07),transparent 60%);opacity:0;transition:opacity .2s;}
+  .card:active{transform:scale(.97);border-color:var(--accent);box-shadow:0 0 20px var(--glow);}
+  .card:active::before{opacity:1;}
+
+  .card-icon{width:48px;height:48px;border-radius:14px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;}
+  .card-icon svg{width:22px;height:22px;}
+  .ci-purple{background:rgba(124,58,237,.18);} .ci-purple svg{stroke:#a78bfa;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .ci-blue  {background:rgba(59,130,246,.18);} .ci-blue   svg{stroke:#60a5fa;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .ci-pink  {background:rgba(236,72,153,.18);} .ci-pink   svg{stroke:#f472b6;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .ci-orange{background:rgba(249,115,22,.18);} .ci-orange svg{stroke:#fb923c;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  .card-text{flex:1;}
+  .card-title{font-size:15px;font-weight:700;margin-bottom:3px;}
+  .card-desc{font-size:12px;color:var(--muted);line-height:1.4;}
+  .card-arrow svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* TOPBAR */
+  .topbar{display:flex;align-items:center;gap:12px;padding:20px 0 22px;
+    position:sticky;top:0;background:var(--bg);z-index:10;}
+  .back-btn{width:40px;height:40px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;transition:background .18s,transform .14s;}
+  .back-btn svg{width:20px;height:20px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  .back-btn:active{transform:scale(.91);background:var(--card2);}
+  .topbar-title{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .topbar-title svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* FORMS */
+  .form-block{margin-bottom:18px;}
+  .form-label{font-size:10px;letter-spacing:2px;color:var(--muted);font-family:'Space Mono',monospace;
+    text-transform:uppercase;margin-bottom:8px;display:block;}
+  input[type=text],input[type=tel],textarea,select{
+    width:100%;background:var(--card);border:1px solid var(--border);border-radius:14px;
+    color:var(--text);font-family:'Syne',sans-serif;font-size:15px;
+    padding:13px 16px;outline:none;transition:border-color .2s,box-shadow .2s;appearance:none;}
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,.14);}
+  textarea{resize:none;min-height:116px;line-height:1.5;}
+  select option{background:#1a1a2e;}
+  .select-wrap{position:relative;}
+  .select-wrap::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);
+    color:var(--muted);pointer-events:none;font-size:13px;}
+
+  .warning-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);
+    border-radius:12px;padding:12px 14px;font-size:12px;color:#fca5a5;
+    line-height:1.5;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start;}
+  .warning-box svg{width:15px;height:15px;stroke:#ef4444;fill:none;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:1px;}
+
+  .btn-primary{width:100%;padding:15px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;
+    font-size:16px;font-weight:700;cursor:pointer;
+    transition:opacity .2s,transform .14s,box-shadow .2s;
+    box-shadow:0 4px 24px var(--glow);margin-bottom:36px;
+    display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-primary svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .btn-primary:active{transform:scale(.97);opacity:.88;}
+
+  /* DIAL */
+  .dial-display{background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:16px 20px;font-family:'Space Mono',monospace;font-size:26px;
+    font-weight:700;letter-spacing:3px;min-height:62px;
+    margin-bottom:18px;display:flex;align-items:center;}
+  .dial-placeholder{color:var(--muted);font-size:13px;letter-spacing:1px;font-weight:400;}
+  .dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:9px;}
+  .dial-key{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;user-select:none;transition:background .14s,transform .1s,border-color .14s;}
+  .dial-key:active{background:var(--card2);transform:scale(.93);border-color:var(--accent);}
+  .dial-key .num{font-size:22px;font-weight:700;line-height:1;}
+  .dial-key .sub{font-size:8px;letter-spacing:2px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px;}
+  .dial-key.call-btn{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:transparent;border-radius:16px;height:62px;}
+  .dial-key.call-btn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .dial-key.del{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.2);}
+  .dial-key.del svg{width:21px;height:21px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* MIC SCREEN */
+  #mic-screen{padding-top:0;}
+  .mic-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:0 8px 48px;}
+  .mic-visual{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:34px;}
+  .mic-ring{position:absolute;border-radius:50%;border:1px solid rgba(124,58,237,.22);
+    animation:ring-expand 2.6s ease-out infinite;}
+  .mic-ring:nth-child(1){width:120px;height:120px;animation-delay:0s;}
+  .mic-ring:nth-child(2){width:164px;height:164px;animation-delay:.65s;}
+  .mic-ring:nth-child(3){width:208px;height:208px;animation-delay:1.3s;}
+  @keyframes ring-expand{0%{opacity:.55;transform:scale(.82);}100%{opacity:0;transform:scale(1.08);}}
+  .mic-circle{width:90px;height:90px;border-radius:50%;position:relative;z-index:1;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;box-shadow:0 0 44px var(--glow);}
+  .mic-circle svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .mic-title{font-size:22px;font-weight:800;margin-bottom:10px;}
+  .mic-sub{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:36px;max-width:280px;}
+  .mic-allow{width:100%;padding:15px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;
+    font-size:16px;font-weight:700;cursor:pointer;margin-bottom:11px;
+    box-shadow:0 4px 24px var(--glow);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:opacity .2s,transform .14s;}
+  .mic-allow svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .mic-allow:active{transform:scale(.97);opacity:.88;}
+  .mic-deny-btn{width:100%;padding:14px;background:var(--card);border:1px solid var(--border);
+    border-radius:14px;color:var(--muted);font-family:'Syne',sans-serif;font-size:15px;cursor:pointer;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:200;
+    background:rgba(8,8,16,.87);align-items:flex-end;justify-content:center;
+    backdrop-filter:blur(6px);}
+  .modal-overlay.show{display:flex;animation:fadeIn .24s;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal{background:var(--card2);border:1px solid var(--border);border-radius:24px 24px 0 0;
+    padding:28px 24px 52px;width:100%;text-align:center;
+    animation:slideUp .3s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 22px;}
+  .modal-icon-wrap{width:74px;height:74px;border-radius:50%;
+    background:rgba(124,58,237,.13);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+  .modal-icon-wrap svg{width:32px;height:32px;stroke:var(--accent2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .modal-title{font-size:20px;font-weight:800;margin-bottom:8px;}
+  .modal-text{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:24px;}
+  .modal-bot{color:var(--accent2);font-weight:700;font-family:'Space Mono',monospace;font-size:14px;}
+  .modal-btn{width:100%;padding:15px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;
+    font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;
+    box-shadow:0 4px 24px var(--glow);
+    display:flex;align-items:center;justify-content:center;gap:8px;}
+  .modal-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .modal-close{width:100%;padding:14px;background:transparent;border:1px solid var(--border);
+    border-radius:14px;color:var(--muted);font-family:'Syne',sans-serif;font-size:15px;cursor:pointer;}
+  .modal-close:active{background:var(--card);}
+
+  /* RANGE */
+  input[type=range]{-webkit-appearance:none;width:100%;height:4px;
+    background:linear-gradient(to right,var(--accent) 50%,rgba(124,58,237,.2) 50%);
+    border-radius:2px;outline:none;border:none;padding:0;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    border-radius:50%;box-shadow:0 0 10px var(--glow);cursor:pointer;}
+  .range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);
+    font-family:'Space Mono',monospace;margin-top:5px;}
+  .range-value{text-align:center;font-size:26px;font-weight:800;color:var(--accent2);
+    font-family:'Space Mono',monospace;margin:4px 0 14px;}
+
+  /* CHIPS */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:9px 16px;background:var(--card);border:1px solid var(--border);
+    border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;
+    transition:all .18s;display:flex;align-items:center;gap:6px;}
+  .chip.selected{background:rgba(124,58,237,.2);border-color:var(--accent);color:var(--accent2);}
+  .chip:active{transform:scale(.95);}
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="screen active" id="home">
+  <div class="logo-block">
+    <div class="logo-icon">
+      <!-- ghost / mask icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3C7.58 3 4 6.58 4 11v8l2.5-2 2 2 2-2 1.5 1.5L13.5 17l2 2 2-2 2.5 2v-8c0-4.42-3.58-8-8-8z"/>
+        <circle cx="9.5" cy="11.5" r="1" fill="#fff" stroke="none"/>
+        <circle cx="14.5" cy="11.5" r="1" fill="#fff" stroke="none"/>
+      </svg>
+    </div>
+    <div class="logo-title">Just Prank</div>
+    <div class="logo-sub">// anonymous tools</div>
+  </div>
+
+  <div class="section-label">Инструменты</div>
+  <div class="cards">
+
+    <!-- ДОНОС -->
+    <div class="card" onclick="go('donos')">
+      <div class="card-icon ci-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">Анонимный донос</div>
+        <div class="card-desc">Отправить сообщение в органы</div>
+      </div>
+      <div class="card-arrow">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <!-- СМС -->
+    <div class="card" onclick="go('sms')">
+      <div class="card-icon ci-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          <line x1="9" y1="10" x2="15" y2="10"/>
+          <line x1="9" y1="14" x2="12" y2="14"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">Анонимное СМС</div>
+        <div class="card-desc">Отправить анонимное сообщение</div>
+      </div>
+      <div class="card-arrow">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <!-- БОМБЕР -->
+    <div class="card" onclick="go('bomber')">
+      <div class="card-icon ci-pink">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="14" r="7"/>
+          <path d="M14.5 6.5l2-2"/>
+          <path d="M16.5 4.5l2.5.5.5 2.5"/>
+          <line x1="8" y1="11" x2="9.5" y2="12.5"/>
+          <line x1="13.5" y1="16.5" x2="15" y2="18"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">СМС Бомбер</div>
+        <div class="card-desc">Массовая отправка сообщений</div>
+      </div>
+      <div class="card-arrow">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+
+    <!-- ЗВОНОК -->
+    <div class="card" onclick="go('mic-screen')">
+      <div class="card-icon ci-orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012.77 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+          <path d="M15 2a5 5 0 014 4"/>
+          <path d="M15 6a1 1 0 010 0"/>
+        </svg>
+      </div>
+      <div class="card-text">
+        <div class="card-title">Анонимный звонок</div>
+        <div class="card-desc">Позвонить скрывая номер</div>
+      </div>
+      <div class="card-arrow">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ДОНОС ══════════ -->
+<div class="screen" id="donos">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="topbar-title">
+      <svg stroke="#a78bfa" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+      Анонимный донос
+    </div>
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Страна доноса</label>
+    <div class="chips" id="country-chips">
+      <div class="chip selected" onclick="selectChip(this)">🇷🇺 Россия</div>
+      <div class="chip" onclick="selectChip(this)">🇰🇿 Казахстан</div>
+      <div class="chip" onclick="selectChip(this)">🇧🇾 Беларусь</div>
+    </div>
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Сообщение для органов</label>
+    <textarea placeholder="Опишите ситуацию подробно..."></textarea>
+  </div>
+
+  <div class="warning-box">
+    <svg viewBox="0 0 24 24">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <span><strong style="color:var(--red)">Внимание:</strong> Пишите без матов и ненормативной лексики — администрация вправе заблокировать подписку.</span>
+  </div>
+
+  <button class="btn-primary" onclick="showModal()">
+    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Отправить донос
+  </button>
+</div>
+
+<!-- ══════════ СМС ══════════ -->
+<div class="screen" id="sms">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="topbar-title">
+      <svg stroke="#60a5fa" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      Анонимное СМС
+    </div>
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Номер получателя</label>
+    <input type="tel" placeholder="+7 (000) 000-00-00">
+  </div>
+  <div class="form-block">
+    <label class="form-label">Текст сообщения</label>
+    <textarea placeholder="Введите текст СМС..." style="min-height:100px;"></textarea>
+  </div>
+
+  <button class="btn-primary" onclick="showModal()">
+    <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Отправить анонимно
+  </button>
+</div>
+
+<!-- ══════════ БОМБЕР ══════════ -->
+<div class="screen" id="bomber">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="topbar-title">
+      <svg stroke="#f472b6" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="14" r="7"/>
+        <path d="M14.5 6.5l2-2"/><path d="M16.5 4.5l2.5.5.5 2.5"/>
+      </svg>
+      СМС Бомбер
+    </div>
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Номер цели</label>
+    <input type="tel" placeholder="+7 (000) 000-00-00">
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Количество сообщений</label>
+    <div class="range-value" id="range-val">50</div>
+    <input type="range" min="1" max="100" value="50" id="bomber-range" oninput="updateRange(this.value)">
+    <div class="range-labels"><span>1</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  </div>
+
+  <div class="form-block">
+    <label class="form-label">Интервал отправки</label>
+    <div class="select-wrap">
+      <select>
+        <option>0.5 секунды</option>
+        <option selected>1 секунда</option>
+        <option>2 секунды</option>
+        <option>5 секунд</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="showModal()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+    </svg>
+    Запустить бомбардировку
+  </button>
+</div>
+
+<!-- ══════════ МИК ЗАПРОС ══════════ -->
+<div class="screen" id="mic-screen">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="topbar-title">
+      <svg stroke="#fb923c" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.81 19.79 19.79 0 01.79 1.18 2 2 0 012.77 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+      </svg>
+      Анонимный звонок
+    </div>
+  </div>
+
+  <div class="mic-body">
+    <div class="mic-visual">
+      <div class="mic-ring"></div>
+      <div class="mic-ring"></div>
+      <div class="mic-ring"></div>
+      <div class="mic-circle">
+        <!-- microphone icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="11" rx="3"/>
+          <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="mic-title">Доступ к микрофону</div>
+    <div class="mic-sub">Just Prank запрашивает доступ к микрофону для совершения анонимного звонка. Ваш голос будет зашифрован и изменён.</div>
+
+    <button class="mic-allow" id="mic-allow-btn" onclick="requestMic()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2" width="6" height="11" rx="3"/>
+        <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8" y1="23" x2="16" y2="23"/>
+      </svg>
+      Разрешить доступ
+    </button>
+    <button class="mic-deny-btn" onclick="go('home')">Запретить</button>
+  </div>
+</div>
+
+<!-- ══════════ НАБОР НОМЕРА ══════════ -->
+<div class="screen" id="call">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('mic-screen')">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="topbar-title">
+      <svg stroke="#fb923c" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15.05 5A5 5 0 0119 8.95M15.05 1A9 9 0 0123 8.94"/>
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.81 19.79 19.79 0 01.79 1.18 2 2 0 012.77 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+      </svg>
+      Набор номера
+    </div>
+  </div>
+
+  <div class="dial-display">
+    <span class="dial-placeholder" id="dial-placeholder">Введите номер...</span>
+    <span id="dial-number" style="letter-spacing:2px;"></span>
+  </div>
+
+  <div class="dial-grid">
+    <div class="dial-key" onclick="dialPress('1')"><span class="num">1</span><span class="sub">&nbsp;</span></div>
+    <div class="dial-key" onclick="dialPress('2')"><span class="num">2</span><span class="sub">ABC</span></div>
+    <div class="dial-key" onclick="dialPress('3')"><span class="num">3</span><span class="sub">DEF</span></div>
+    <div class="dial-key" onclick="dialPress('4')"><span class="num">4</span><span class="sub">GHI</span></div>
+    <div class="dial-key" onclick="dialPress('5')"><span class="num">5</span><span class="sub">JKL</span></div>
+    <div class="dial-key" onclick="dialPress('6')"><span class="num">6</span><span class="sub">MNO</span></div>
+    <div class="dial-key" onclick="dialPress('7')"><span class="num">7</span><span class="sub">PQRS</span></div>
+    <div class="dial-key" onclick="dialPress('8')"><span class="num">8</span><span class="sub">TUV</span></div>
+    <div class="dial-key" onclick="dialPress('9')"><span class="num">9</span><span class="sub">WXYZ</span></div>
+    <div class="dial-key" onclick="dialPress('+')"><span class="num" style="font-size:17px;">+</span><span class="sub">&nbsp;</span></div>
+    <div class="dial-key" onclick="dialPress('0')"><span class="num">0</span><span class="sub">&nbsp;</span></div>
+    <div class="dial-key del" onclick="dialDelete()">
+      <!-- backspace -->
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/>
+        <line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
+      </svg>
+    </div>
+  </div>
+
+  <div style="margin-top:4px;margin-bottom:36px;">
+    <div class="dial-key call-btn" onclick="showModal()">
+      <!-- phone handset -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.86 9.81 19.79 19.79 0 01.79 1.18 2 2 0 012.77 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL ══════════ -->
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-icon-wrap">
+      <!-- lock icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0110 0v4"/>
+      </svg>
+    </div>
+    <div class="modal-title">Подписка не найдена</div>
+    <div class="modal-text">
+      У вас нет активной подписки.<br>Оформите подписку в нашем боте:<br><br>
+      <span class="modal-bot">@justprank1bot</span>
+    </div>
+    <button class="modal-btn" onclick="openBot()">
+      <!-- robot / bot icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="8" width="18" height="13" rx="3"/>
+        <path d="M12 8V4"/><circle cx="12" cy="3" r="1" fill="#fff" stroke="none"/>
+        <circle cx="9" cy="14" r="1" fill="#fff" stroke="none"/>
+        <circle cx="15" cy="14" r="1" fill="#fff" stroke="none"/>
+        <path d="M9 18h6"/>
+        <path d="M3 11l-1.5 1.5L3 14"/><path d="M21 11l1.5 1.5L21 14"/>
+      </svg>
+      Перейти в бот
+    </button>
+    <button class="modal-close" onclick="closeModal()">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  let currentScreen = 'home';
+  let dialNum = '';
+
+  function go(id) {
+    document.getElementById(currentScreen).classList.remove('active');
+    currentScreen = id;
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── REAL microphone permission ──
+  async function requestMic() {
+    const btn = document.getElementById('mic-allow-btn');
+    btn.disabled = true;
+    btn.style.opacity = '.7';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Stop all tracks immediately — we only needed the permission
+      stream.getTracks().forEach(t => t.stop());
+      go('call');
+    } catch (err) {
+      // Permission denied or unavailable
+      btn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Доступ запрещён
+      `;
+      btn.style.background = 'linear-gradient(135deg,#b91c1c,#ef4444)';
+      btn.style.opacity = '1';
+      setTimeout(() => {
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+            <rect x="9" y="2" width="6" height="11" rx="3"/>
+            <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          Разрешить доступ`;
+        btn.style.background = '';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }, 2500);
+    }
+  }
+
+  // ── Dial pad ──
+  function dialPress(k) {
+    if (dialNum.length >= 15) return;
+    dialNum += k;
+    updateDial();
+  }
+  function dialDelete() {
+    dialNum = dialNum.slice(0, -1);
+    updateDial();
+  }
+  function updateDial() {
+    document.getElementById('dial-number').textContent = dialNum;
+    document.getElementById('dial-placeholder').style.display = dialNum ? 'none' : '';
+  }
+
+  // ── Country chips ──
+  function selectChip(el) {
+    document.querySelectorAll('#country-chips .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  // ── Bomber range ──
+  function updateRange(v) {
+    document.getElementById('range-val').textContent = v;
+    document.getElementById('bomber-range').style.background =
+      `linear-gradient(to right,var(--accent) 0%,var(--accent) ${v}%,rgba(124,58,237,.2) ${v}%)`;
+  }
+
+  // ── Modal ──
+  function showModal() { document.getElementById('modal').classList.add('show'); }
+  function closeModal() { document.getElementById('modal').classList.remove('show'); }
+  function handleOverlayClick(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+  function openBot() {
+    const url = 'https://t.me/justprank1bot';
+    if (window.Telegram?.WebApp?.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(url);
+    } else {
+      window.open(url, '_blank');
+    }
+    closeModal();
+  }
+
+  // ── Telegram init ──
+  if (window.Telegram?.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+</script>
+</body>
+</html>
